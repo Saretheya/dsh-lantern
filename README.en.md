@@ -8,7 +8,7 @@
 
 [![platform-web](https://img.shields.io/badge/platform-web-blue)](#installation)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![dsh](https://img.shields.io/badge/DSH-0.1.5%20%7C%200.2.0-blue)](#compatible-dsh-versions)
+[![dsh](https://img.shields.io/badge/DSH-0.1.5%20%7C%200.2.0%20%7C%200.3.0-blue)](#compatible-dsh-versions)
 
 </div>
 
@@ -68,7 +68,7 @@ dsh --profile web
 > A newly added bundle is **not** hot-applied to a running process — a **restart is required**.
 > After restarting, **refresh the browser page**.
 >
-> Requires DSH `0.1.5-rc.2` or newer — **both 0.1.5 and 0.2.0 are tested**, see
+> Requires DSH `0.1.5-rc.2` or newer — **0.1.5 and 0.2.0 are tested; 0.3.0-rc.2 is adapted for compatibility**, see
 > "Compatible DSH versions" below.
 
 ### 3. Open the settings panel
@@ -345,7 +345,7 @@ as a "normally finished, empty answer".
 
 ## Compatible DSH versions
 
-**One and the same codebase supports both DSH 0.1.5 and 0.2.0** — both are tested (see the table below).
+**One and the same codebase supports DSH 0.1.5 and 0.2.0, and is adapted for 0.3.0-rc.2** — 0.1.5 and 0.2.0 are tested (see the table below); see the 0.3.0 notes below.
 
 | | 0.1.5 | 0.2.0 |
 |---|---|---|
@@ -353,15 +353,24 @@ as a "normally finished, empty answer".
 | Boots and forwards requests | ✅ | ✅ |
 | LANtern entry in the settings panel | ✅ | ✅ |
 
-**Every API this plugin uses is unchanged between the two**: `ctx.llm.stream` / `listModels` /
+**Every API this plugin uses is unchanged between 0.1.5 and 0.2.0**: `ctx.llm.stream` / `listModels` /
 `listProviders` / `resolveModelInfo`, `connection.fetch.register`, `ctx.slots.inject` /
 `slots.register`, the `createUserMessage`-family factories, and `webServer.register` (its route
-fields `path` / `methods` / `requestBody` / `fetch` are identical).
+fields `path` / `methods` / `requestBody` / `fetch` are identical). See the 0.3.0 notes below for the
+adaptation points.
 
 > **About the 0.2.0 slot changes**: since 0.1.7, DSH's slot system **adds** Component Factories
 > (`registerFactory` / `renderFactorySlot`, 18 new types) and **removes or changes nothing** in the
 > ordinary Slot contract — `SlotScope` (`root` / `session-maybe` / `session`) is character-for-character
 > unchanged. This plugin uses ordinary Slots, so **no adaptation was needed**.
+
+### 0.3.0-rc.2 adaptation notes
+
+- The peer range gains a `>=0.3.0-rc.1 <0.4.0-0` branch.
+- In 0.3.0, `WebRoute.auth` defaults to `'required'`, so `/v1` and `/v1/lantern/health` explicitly set `auth: 'anonymous'` and let LANtern's own API keys authenticate requests.
+- In 0.3.0, the `createUserMessage` type requires `source`; user messages now pass `source: { kind: 'user' }`.
+- In `reuse` mode on 0.3.0, DSH also needs `--trusted-host <authority>` (or use `standalone` mode), otherwise the browser-trust fence rejects LAN Hosts.
+- In 0.3.0, `createSystemMessage` takes only the text argument; the extra `PLUGIN_ID` argument currently passed is ignored by JS and is not blocking.
 
 ### Why the peer range is an interval instead of `^0.1.5-rc.2`
 
@@ -377,11 +386,11 @@ installation rejected: Plugin dsh-lantern@0.1.x is incompatible with dsh 0.2.0-r
 plugin declares:
 
 ```json
-"@deepseek-ai/dsh-llm": ">=0.1.5-rc.2 <0.2.0-0 || >=0.2.0-rc.1 <0.3.0-0"
+"@deepseek-ai/dsh-llm": ">=0.1.5-rc.2 <0.2.0-0 || >=0.2.0-rc.1 <0.3.0-0 || >=0.3.0-rc.1 <0.4.0-0"
 ```
 
-The two explicit prerelease branches cover 0.1.5 and 0.2.x respectively (`<0.3.0-0` stops a future
-0.3.0 from being admitted by accident).
+The three explicit prerelease branches cover 0.1.5, 0.2.x and 0.3.x respectively (`<0.4.0-0` stops a future
+0.4.0 from being admitted by accident).
 
 ---
 
@@ -389,7 +398,7 @@ The two explicit prerelease branches cover 0.1.5 and 0.2.x respectively (`<0.3.0
 
 | Item | Requirement |
 |---|---|
-| DSH | **verified on both 0.1.5-rc.2 and 0.2.0-rc.2** |
+| DSH | **verified on 0.1.5-rc.2 and 0.2.0-rc.2; adapted for 0.3.0-rc.2** |
 | Platform | web |
 | Node.js | `^22.19.0 \|\| >=24.0.0` |
 | Dependencies | `@deepseek-ai/dsh-llm` (provided by the DSH environment; no manual install) |
