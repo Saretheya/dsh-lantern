@@ -64,7 +64,7 @@ dsh --profile web
 
 > 新增的 bundle 不会热应用到正在运行的进程，**必须重启**；重启后**刷新浏览器页面**。
 >
-> 需要 DSH `0.1.5-rc.2` 以上（**0.1.5 与 0.2.0 均已实测支持；0.3.0-rc.2 已做兼容适配**，见下方「兼容的 DSH 版本」）。
+> 需要 DSH `0.1.5-rc.2` 以上（**0.1.5 与 0.2.0 均已实测支持；0.3.0-rc.4 已验证安装/加载与健康端点**，见下方「兼容的 DSH 版本」）。
 
 ### 3. 打开设置面板
 
@@ -319,7 +319,7 @@ Anthropic 风格用 `x-api-key: <Key>`。
 
 ## 兼容的 DSH 版本
 
-本插件**同一份代码支持 DSH 0.1.5、0.2.0，并已适配 0.3.0-rc.2**（0.1.5 与 0.2.0 均已实测；0.3.0-rc.2 的适配说明见下）。
+本插件**同一份代码支持 DSH 0.1.5、0.2.0，并已适配 0.3.0-rc.4**（0.1.5 与 0.2.0 均已实测；0.3.0-rc.4 的验证范围见下）。
 
 | | 0.1.5 | 0.2.0 |
 |---|---|---|
@@ -327,23 +327,26 @@ Anthropic 风格用 `x-api-key: <Key>`。
 | 能启动、能转发 | ✅ | ✅ |
 | 设置面板 LANtern 大项 | ✅ | ✅ |
 
+0.3.0-rc.4 验证范围：在隔离 profile 中完成安装、加载，`/v1/lantern/health` 返回 HTTP 200；完整 `/v1` 聊天转发与设置面板尚未做端到端实测。
+
 **插件用到的 API 在 0.1.5/0.2.0 中没有变化**：`ctx.llm.stream` / `listModels` / `listProviders` /
 `resolveModelInfo`、`connection.fetch.register`、`ctx.slots.inject` / `slots.register`、
 `createUserMessage` 等工厂函数，以及 `webServer.register`（路由字段 `path` / `methods` /
-`requestBody` / `fetch` 完全一致）。0.3.0 的适配点见下方「0.3.0-rc.2 适配说明」。
+`requestBody` / `fetch` 完全一致）。0.3.0 的适配点见下方「0.3.0-rc.4 适配说明」。
 
 > **关于 0.2.0 的 slot 变化**：0.2.0（自 0.1.7 起）在 slot 系统里**新增**了
 > Component Factory（`registerFactory` / `renderFactorySlot`，共 18 个新类型），
 > 并**未删除或修改**普通 Slot 的契约 —— `SlotScope`（`root` / `session-maybe` / `session`）
 > 定义逐字未变。本插件用的是普通 Slot，因此**无需适配**。
 
-### 0.3.0-rc.2 适配说明
+### 0.3.0-rc.4 适配说明
 
 - peer 范围新增 `>=0.3.0-rc.1 <0.4.0-0` 分支。
 - 0.3.0 的 `WebRoute.auth` 默认是 `'required'`，因此 `/v1` 与 `/v1/lantern/health` 显式声明 `auth: 'anonymous'`，由 LANtern 自己的 API Key 鉴权。
 - 0.3.0 的 `createUserMessage` 类型要求 `source`，用户消息构造已补 `source: { kind: 'user' }`。
 - `reuse` 模式在 0.3.0 下还需要 DSH 侧配置 `--trusted-host <authority>`（或使用 `standalone` 模式），否则局域网 Host 会被浏览器信任围栏拒绝。
 - `createSystemMessage` 在 0.3.0 只接受文本参数；当前调用多传的 `PLUGIN_ID` 会被 JS 忽略，不阻塞运行。
+- 0.3.0-rc.4 复核：`dsh-app-boot` 兼容性预检、`WebRoute.auth` 默认值、`ctx.slots.inject` / `slots.register`、`connection.fetch.register` / `connection.rpc.call` 的形状均未变化；`lib/` 无需额外改动。
 
 ### 为什么 peer 范围写成一个区间而不是 `^0.1.5-rc.2`
 
@@ -369,7 +372,7 @@ installation rejected: Plugin dsh-lantern@0.1.x is incompatible with dsh 0.2.0-r
 
 | 项目 | 要求 |
 |---|---|
-| DSH | **0.1.5-rc.2 与 0.2.0-rc.2 均已实测可用；0.3.0-rc.2 已做兼容适配** |
+| DSH | **0.1.5-rc.2 与 0.2.0-rc.2 均已实测可用；0.3.0-rc.4 已验证安装/加载与健康端点** |
 | 平台 | web |
 | Node.js | `^22.19.0 \|\| >=24.0.0` |
 | 依赖 | `@deepseek-ai/dsh-llm`（由 DSH 环境提供，无需手动安装） |
